@@ -4,8 +4,8 @@
 # series. Any patch release of a series matches. The runner is ubuntu-latest, so
 # this is what notices when Ubuntu moves on to a GIMP that was never tested:
 #
-#   3.0   Debian 13
-#   3.2   Ubuntu 26.04, ubuntu-latest
+#   3.0   Debian 13, aljazmc/gimp-debian
+#   3.2   Ubuntu 26.04, ubuntu-latest, and Alpine 3.24, aljazmc/gimp-alpine
 #
 # After trying a new version, add it here.
 

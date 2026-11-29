@@ -17,6 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "scripts"
+# formats this GIMP was built without, e.g. on Alpine (see .github/actions/setup-gimp)
+MISSING = os.environ.get("GIMP_MISSING", "").split()
 GIMP = shutil.which(os.environ.get("GIMP") or "gimp-console-3.0")
 
 PRELUDE = '''

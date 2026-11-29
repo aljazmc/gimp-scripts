@@ -5,10 +5,12 @@ description: >
   name its console in GIMP for project.sh and the tests; fail when GIMP is not
   of a supported series (see .github/check_gimp.sh).
 
+# act runs the jobs in images that bring all of it, so nothing is installed there
 runs:
   using: composite
   steps:
     - name: Install GIMP
+      if: ${{ !env.ACT }}
       shell: bash
       run: |
         sudo apt-get update
@@ -16,6 +18,14 @@ runs:
           ghostscript gimp libheif-plugin-aomenc libheif-plugin-x265 python3-pil
         # project.sh asks for gimp-console-3.0 unless GIMP names another one
         echo "GIMP=gimp-console" >> "$GITHUB_ENV"
+    - name: Name the formats that the GIMP of Alpine lacks
+      if: ${{ env.ACT }}
+      shell: bash
+      run: |
+        # Alpine builds GIMP without them; the tests and the build skip these only
+        if command -v apk; then
+          echo "GIMP_MISSING=eps exr fits ps qoi txt" >> "$GITHUB_ENV"
+        fi
     - name: Check that GIMP is of a supported series
       shell: bash
       run: '"$GITHUB_ACTION_PATH/../../check_gimp.sh"'

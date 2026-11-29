@@ -328,6 +328,8 @@ class ExportTest(unittest.TestCase):
                 full = None
                 for format in formats():
                     with self.subTest(project=project, format=format):
+                        if format in gimp.MISSING:
+                            self.skipTest("GIMP_MISSING: this GIMP was built without it")
                         self.assertNotIn(format, result["errors"], result["errors"].get(format))
                         path = output(tmp, project, format)
                         self.assertTrue(path.is_file(), f"no {path.name}")
