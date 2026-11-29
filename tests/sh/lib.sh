@@ -47,7 +47,7 @@ EOF
 
 # the FORMATS array of project.sh, one per line, without running it
 formats() {
-    sed -n '/^FORMATS=(/,/^)/p' "${1:-$ROOT/project.sh}" | sed '1d;$d' | tr -s ' ' '\n' | sed '/^$/d'
+    sed -n '/^FORMATS=(/,/^)/p' "$ROOT/project.sh" | sed '1d;$d' | tr -s ' ' '\n' | sed '/^$/d'
 }
 
 pass() {

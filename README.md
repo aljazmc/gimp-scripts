@@ -15,6 +15,23 @@ PNG, JPEG, Photoshop, icons, brushes and more, 50 formats in all.
 
 ![cyberpunk-butterfly00: a neon butterfly over a synthwave grid and a striped sun](gallery/cyberpunk-butterfly00.png)
 
+## Gallery
+
+The same image in two of the less usual formats, and its siblings:
+
+| ASCII art, `txt` | Icon, `ico` |
+| --- | --- |
+| ![The butterfly as 80×45 characters](gallery/cyberpunk-butterfly00-txt.png) | ![The butterfly as a 256×256 icon](gallery/cyberpunk-butterfly00-ico.png) |
+
+- [The vector drawing](https://github.com/aljazmc/inkscape-scripts/blob/main/gallery/cyberpunk-butterfly00.svg)
+  in inkscape-scripts, with the coordinates this image was painted from.
+- [The animated 3D scene](https://github.com/aljazmc/blender-scripts/blob/main/gallery/cyberpunk-butterfly00.gif)
+  in blender-scripts.
+
+The picture of the ASCII art shows the text of
+`build/cyberpunk-butterfly00.txt`, and the one of the icon the contents of the
+`.ico` file.
+
 ## Features
 
 - **Images from code.** A project returns a layered `Gimp.Image`, painted
@@ -44,6 +61,9 @@ cd gimp-scripts
 The image is written to `build/cyberpunk-butterfly00.png`.
 
 ## Requirements
+
+The scripts are for GIMP 3, not GIMP 2, whose Python API is a different one. They
+are tested with GIMP 3.0.4 (Debian 13) and 3.2.2 (Ubuntu 26.04).
 
 | Requirement | Notes |
 | --- | --- |
@@ -141,6 +161,44 @@ exported with `./project.sh cyberpunk-butterfly00 png`.
 Themes such as `cyberpunk`, `steampunk`, `nature` and historical eras are
 work in progress and kept out of the repository by `.gitignore` until they
 are ready.
+
+## Troubleshooting
+
+**`gimp-console-3.0 is required but was not found`.** GIMP is not installed, or
+its console has another name, as with GIMP 3.2. Name it in `GIMP`:
+`GIMP=gimp-console-3.2 ./project.sh cyberpunk-butterfly00 png`.
+
+**`Skipping build/cyberpunk-butterfly00.png (already exists)`, and nothing is
+built.** Existing outputs are kept, with exit code 0, even after their scripts
+change. Clean the output first:
+
+```sh
+./project.sh cyberpunk-butterfly00 png clean
+./project.sh cyberpunk-butterfly00 png
+```
+
+**`AttributeError: 'NoneType' object has no attribute 'create_config'`, then
+`FAILED: exportavif` or `FAILED: exportheif`.** GIMP has no export procedure for
+the format, because its encoder is missing. On Debian and Ubuntu install
+`libheif-plugin-aomenc` for `avif` and `libheif-plugin-x265` for `heif`.
+
+**Warnings such as `script_fu_add_resource_arg declared resource name is invalid`
+or `g_object_unref: assertion 'G_IS_OBJECT (object)' failed`.** GIMP prints them
+in successful runs too, as it starts without its brushes and gradients. Only a
+line that starts with `FAILED:` means that an export failed, and the exit code is
+then 1.
+
+**`ModuleNotFoundError: No module named 'fern'`.** The project's folder doesn't
+hold the module it is named after: `scripts/nature-fern/` needs `fern.py` with a
+function `fern()`.
+
+**The usage is printed instead of building.** The project or the format is
+misspelled. Name a project by its whole folder, `cyberpunk-butterfly00` rather
+than `butterfly00`.
+
+**`all` takes minutes.** Every format starts GIMP anew, which takes about four
+seconds each, so all 50 take three to four minutes. Name one format while you
+work on an image.
 
 ## Tests
 
