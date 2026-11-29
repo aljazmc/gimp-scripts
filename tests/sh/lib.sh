@@ -9,6 +9,8 @@
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 failures=0
+# the stand-in is gimp-console-3.0, whatever GIMP the caller uses
+unset GIMP
 
 # Make a sandbox and cd into it. Each fake script in scripts/ holds only its
 # own name, so the stand-in GIMP can tell which one it got on stdin. It writes

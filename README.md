@@ -1,6 +1,6 @@
 # gimp-scripts
 
-[![lint](https://github.com/aljazmc/gimp-scripts/actions/workflows/lint.yml/badge.svg)](https://github.com/aljazmc/gimp-scripts/actions/workflows/lint.yml)
+[![CI](https://github.com/aljazmc/gimp-scripts/actions/workflows/ci.yml/badge.svg)](https://github.com/aljazmc/gimp-scripts/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![GIMP 3](https://img.shields.io/badge/GIMP-3-5c5543?logo=gimp&logoColor=white)](https://www.gimp.org/)
 [![Python 3](https://img.shields.io/badge/Python-3-3776ab?logo=python&logoColor=white)](https://developer.gimp.org/api/3.0/libgimp/)
@@ -47,13 +47,15 @@ The image is written to `build/cyberpunk-butterfly00.png`.
 
 | Requirement | Notes |
 | --- | --- |
-| GIMP 3 | `gimp-console-3.0` on the `PATH`; set `GIMP` at the top of `project.sh` for another name |
+| GIMP 3.0 or 3.2 | `gimp-console-3.0` on the `PATH`; set `GIMP` to use another name, e.g. `GIMP=gimp-console-3.2` |
 
 GIMP brings its Python plug-in support, so nothing else needs to be
-installed.
+installed, except on Debian and Ubuntu the encoders of `avif` and `heif`:
+`libheif-plugin-aomenc` and `libheif-plugin-x265`.
 
 ## Usage
 
+<!-- readme: skip -->
 ```sh
 ./project.sh <project> <format>        # build one format
 ./project.sh <project> all             # build every format
@@ -200,12 +202,17 @@ Lint the code with [ShellCheck](https://www.shellcheck.net/) and
 [Ruff](https://docs.astral.sh/ruff/):
 
 ```sh
-shellcheck project.sh tests/sh/*.sh
+shellcheck project.sh tests/sh/*.sh .github/*.sh
 ruff check .
 ```
 
-GitHub Actions runs both on every push and pull request, see
-[.github/workflows/lint.yml](.github/workflows/lint.yml).
+GitHub Actions runs the linters, the tests and a build of every format on every
+push and pull request, and once a week, see
+[.github/workflows/ci.yml](.github/workflows/ci.yml). Its `test-readme` job runs
+the commands of this README with `tests/py/readme_commands.py`: every `sh` block
+must succeed, except one after `<!-- readme: skip -->`. The jobs install the
+GIMP of Ubuntu and check that it is a 3.0 or 3.2 release (see
+`.github/check_gimp.sh`). Dependabot proposes updates of the actions every month.
 
 ## License
 

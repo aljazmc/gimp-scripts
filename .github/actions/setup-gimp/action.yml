@@ -1,0 +1,21 @@
+name: Set up GIMP
+description: >
+  Install the GIMP of Ubuntu, the encoders of avif and heif, which its package
+  doesn't bring, Ghostscript for ps and eps, and Pillow, which the tests need;
+  name its console in GIMP for project.sh and the tests; fail when GIMP is not
+  of a supported series (see .github/check_gimp.sh).
+
+runs:
+  using: composite
+  steps:
+    - name: Install GIMP
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          ghostscript gimp libheif-plugin-aomenc libheif-plugin-x265 python3-pil
+        # project.sh asks for gimp-console-3.0 unless GIMP names another one
+        echo "GIMP=gimp-console" >> "$GITHUB_ENV"
+    - name: Check that GIMP is of a supported series
+      shell: bash
+      run: '"$GITHUB_ACTION_PATH/../../check_gimp.sh"'

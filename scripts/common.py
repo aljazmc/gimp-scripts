@@ -11,6 +11,8 @@ from gi.repository import Gimp, Gio, GObject
 scripts_dir = os.path.dirname(os.path.abspath(__file__))
 root_dir = os.path.dirname(scripts_dir)
 
+GIMP_VERSION = (Gimp.MAJOR_VERSION, Gimp.MINOR_VERSION)
+
 
 def load_project(target, flatten=True):
     """Build the image of the project named by the PROJECT environment

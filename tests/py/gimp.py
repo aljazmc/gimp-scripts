@@ -1,5 +1,5 @@
 """Runs code inside GIMP for the tests, which themselves run on plain Python:
-a probe runs in gimp-console-3.0 as project.sh runs an export script, measures
+a probe runs in gimp-console-3.0, or the GIMP that $GIMP names, as project.sh runs an export script, measures
 the image and writes the measurements as JSON, and the test checks them.
 
 Inside GIMP, a probe has these helpers: build() paints the project's image,
@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "scripts"
-GIMP = shutil.which("gimp-console-3.0")
+GIMP = shutil.which(os.environ.get("GIMP") or "gimp-console-3.0")
 
 PRELUDE = '''
 import json, os, sys

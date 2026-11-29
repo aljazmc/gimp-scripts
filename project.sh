@@ -1,6 +1,6 @@
 #!/bin/bash
 
-GIMP=gimp-console-3.0
+GIMP=${GIMP:-gimp-console-3.0}
 
 FORMATS=(
     ani avif bmp cel cur data dcm dds eps exr ff fits fli gbr gif gih h hdr
