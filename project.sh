@@ -90,7 +90,7 @@ process() {
 clean() {
 
     find . -type d -name __pycache__ -prune -exec rm -rf {} +
-    rm -rf build xcf
+    rm -rf build xcf .cache .config .ruff_cache
 
 }
 
