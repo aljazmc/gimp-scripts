@@ -253,6 +253,8 @@ projects and export scripts and a stand-in for `gimp-console-3.0` (see
   `PROJECT` and `scripts/` on the `PYTHONPATH`, for one project and for
   `all`, from any directory; that it skips existing outputs, reports a
   failed export with exit code 1 and stops when GIMP is missing.
+- `tests/sh/test_next_version.sh` and `tests/sh/test_release_notes.sh` check
+  the version that the commits ask for and the notes of a release.
 
 The Python tests run on plain Python, one test a file in `tests/py/tests/`,
 so a failure names the one thing that broke; run one with e.g.
@@ -314,6 +316,18 @@ puts how much of `scripts/` they reach in its summary; run
 `.github/coverage.sh` for the same on localhost. The exporters are left out:
 `project.sh` hands them to GIMP on stdin, so their lines have no file to count
 against, and each is one call of `export()` of `common.py`, which counts.
+
+### Releases
+
+The commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+After CI passes on `main`,
+[.github/workflows/tag.yml](.github/workflows/tag.yml) tags the version they
+ask for (`feat` raises the minor version, `fix` and the others the patch, a
+breaking change the major; see `.github/next_version.sh`), and
+[.github/workflows/release.yml](.github/workflows/release.yml) builds every
+format of every image from the tag in the same container and publishes the
+PNG and the XCF, and a zip with all of them, as a release, with notes written
+from the commits since the version before (see `.github/release_notes.sh`).
 
 ### CI on localhost
 

@@ -1,0 +1,92 @@
+name: Release
+run-name: Release ${{ inputs.tag || github.ref_name }} by @${{ github.actor }}
+
+# Publish a release of a version tag with the PNG and the GIMP XCF of every
+# image, and a zip with all of its formats, built from the tagged commit in
+# aljazmc/gimp-debian, pinned by tag and digest like the jobs of ci.yml: raise
+# them together. The notes list the Conventional
+# Commits since the version before (see .github/release_notes.sh). tag.yml
+# calls it for the tags it makes; a tag pushed by hand, e.g.
+# `git tag -a v1.0.0 -m "v1.0.0" && git push origin v1.0.0`, starts it too.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_call:
+    inputs:
+      tag:
+        description: the version tag to release
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    container:
+      image: aljazmc/gimp-debian:3.0.4-20261130@sha256:50b15a5f5db63284da42728dd223eabc342ee075981ae03754a2544ef2621b25
+      # the checkout belongs to the runner's user, whom root can write for
+      options: --user root
+    outputs:
+      gimp: ${{ steps.version.outputs.gimp }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          fetch-depth: 1
+          show-progress: false
+      - uses: ./.github/actions/setup-gimp
+      - id: version
+        name: Record the version of GIMP
+        # "GNU Image Manipulation Program version 3.0.4"
+        run: echo "gimp=$(LC_ALL=C "$GIMP" --version 2> /dev/null | sed -nE 's/.* version ([0-9.]+).*/\1/p')" >> "$GITHUB_OUTPUT"
+      - name: Build every format of every image, and its XCF
+        run: ./project.sh all all
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: images
+          path: |
+            build/
+            xcf/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          # the notes need the commits and the tag before this one
+          fetch-depth: 0
+          fetch-tags: true
+          show-progress: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+      - name: Package the images
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          mkdir -p "release/images-$TAG"
+          cp -r build xcf "release/images-$TAG/"
+          (cd release && zip -qr "images-$TAG.zip" "images-$TAG")
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+          GIMP_VERSION: ${{ needs.build.outputs.gimp }}
+        run: |
+          # the commits since the last version by kind (see .github/release_notes.sh)
+          .github/release_notes.sh "$TAG" > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --verify-tag --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" "release/images-$TAG.zip" \
+            build/*.png xcf/*.xcf
