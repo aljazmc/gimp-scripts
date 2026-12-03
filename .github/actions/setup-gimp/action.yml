@@ -1,11 +1,13 @@
 name: Set up GIMP
 description: >
-  Install the GIMP of Ubuntu, the encoders of avif and heif, which its package
-  doesn't bring, Ghostscript for ps and eps, and Pillow, which the tests need;
+  Install the GIMP of Ubuntu, unless there is one, the encoders of avif and
+  heif, which its package doesn't bring, Ghostscript for ps and eps, and Pillow,
+  which the tests need;
   name its console in GIMP for project.sh and the tests; fail when GIMP is not
   of a supported series (see .github/check_gimp.sh).
 
-# act runs the jobs in images that bring all of it, so nothing is installed there
+# act runs the jobs in images that bring all of it, and CI on GitHub in
+# aljazmc/gimp-debian: nothing is installed where gimp-console is
 runs:
   using: composite
   steps:
@@ -13,6 +15,11 @@ runs:
       if: ${{ !env.ACT }}
       shell: bash
       run: |
+        if command -v gimp-console > /dev/null; then
+          echo "GIMP is installed: $(LC_ALL=C gimp-console --version 2> /dev/null)"
+          echo "GIMP=gimp-console" >> "$GITHUB_ENV"
+          exit 0
+        fi
         sudo apt-get update
         sudo apt-get install -y --no-install-recommends \
           ghostscript gimp libheif-plugin-aomenc libheif-plugin-x265 python3-pil

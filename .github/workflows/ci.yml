@@ -5,7 +5,7 @@ on:
   push:
   pull_request:
   schedule:
-    # every week too, as ubuntu-latest and its GIMP change without a push
+    # every week too, as the runner and the actions change without a push
     - cron: "23 5 * * 1"
   workflow_dispatch:
 
@@ -13,26 +13,29 @@ permissions:
   contents: read
 
 
-# On GitHub every job runs on ubuntu-latest. act, on localhost, runs the jobs that
-# need GIMP in aljazmc/gimp-alpine or -debian and the others in
-# aljazmc/actions-alpine or -debian (see .actrc and .github/act.sh).
+# On GitHub every job runs on ubuntu-26.04, and the jobs that need GIMP in a
+# container of aljazmc/gimp-debian:3.0.4-20261130, pinned by digest, with GIMP
+# 3.0.4 of Debian 13: raise it by hand, to a tag and digest on Docker Hub. act,
+# on localhost, runs the jobs that need GIMP in aljazmc/gimp-alpine or -debian
+# and the others in aljazmc/actions-alpine or -debian (see .actrc and
+# .github/act.sh), and no container.
 jobs:
   lint-shellcheck:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
           show-progress: false
-      # shellcheck comes with the ubuntu-latest runner
+      # shellcheck comes with the ubuntu-26.04 runner
       # and with aljazmc/actions-alpine and -debian for
       # self-hosted testing with act
       - run: shellcheck --version
       - run: shellcheck project.sh tests/sh/*.sh tests/sh/fake/* .github/*.sh
 
   lint-ruff:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,7 +48,7 @@ jobs:
           args: check --output-format=github
 
   test-bash:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,8 +61,12 @@ jobs:
           exit "$status"
 
   test-python:
-    # checks, renders and exports every project with the GIMP of the runner
-    runs-on: ${{ github.actor == 'nektos/act' && 'gimp' || 'ubuntu-latest' }}
+    # checks, renders and exports every project with the GIMP of the image
+    runs-on: ${{ github.actor == 'nektos/act' && 'gimp' || 'ubuntu-26.04' }}
+    container:
+      image: ${{ github.actor != 'nektos/act' && 'aljazmc/gimp-debian:3.0.4-20261130@sha256:50b15a5f5db63284da42728dd223eabc342ee075981ae03754a2544ef2621b25' || '' }}
+      # the checkout belongs to the runner's user, whom root can write for
+      options: --user root
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,7 +78,11 @@ jobs:
 
   build:
     # builds every format of every project as a reader would
-    runs-on: ${{ github.actor == 'nektos/act' && 'gimp' || 'ubuntu-latest' }}
+    runs-on: ${{ github.actor == 'nektos/act' && 'gimp' || 'ubuntu-26.04' }}
+    container:
+      image: ${{ github.actor != 'nektos/act' && 'aljazmc/gimp-debian:3.0.4-20261130@sha256:50b15a5f5db63284da42728dd223eabc342ee075981ae03754a2544ef2621b25' || '' }}
+      # the checkout belongs to the runner's user, whom root can write for
+      options: --user root
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -100,7 +111,11 @@ jobs:
   test-readme:
     # runs the commands of README.md as a reader would
     # (see tests/py/readme_commands.py)
-    runs-on: ${{ github.actor == 'nektos/act' && 'gimp' || 'ubuntu-latest' }}
+    runs-on: ${{ github.actor == 'nektos/act' && 'gimp' || 'ubuntu-26.04' }}
+    container:
+      image: ${{ github.actor != 'nektos/act' && 'aljazmc/gimp-debian:3.0.4-20261130@sha256:50b15a5f5db63284da42728dd223eabc342ee075981ae03754a2544ef2621b25' || '' }}
+      # the checkout belongs to the runner's user, whom root can write for
+      options: --user root
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -109,12 +124,9 @@ jobs:
           fetch-depth: 0
           show-progress: false
       - uses: ./.github/actions/setup-gimp
-      # shellcheck comes with the runner; ruff in the version of lint-ruff
-      - if: ${{ !env.ACT }}
-        run: pipx install ruff==0.17.6
-      # the images of act have ruff, but no git
-      - if: ${{ env.ACT }}
-        run: |
-          if command -v apk; then doas apk add --no-cache git; exit; fi
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends git
+      # the images have shellcheck and ruff, in the version of lint-ruff, but no
+      # git; and the quick start clones the checkout, which root doesn't own
+      - run: |
+          .github/install.sh git git
+          if [ "$(id -u)" -eq 0 ]; then git config --global --add safe.directory '*'; fi
       - run: python3 tests/py/readme_commands.py

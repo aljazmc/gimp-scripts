@@ -1,3 +1,3 @@
--P ubuntu-latest=aljazmc/actions-alpine:latest
--P gimp=aljazmc/gimp-alpine:latest
+-P ubuntu-26.04=aljazmc/actions-alpine:3.24.4-20261130@sha256:dd7cbd2653f18a0cadc32138218ab3c6c84b1cb152ef6892e4f690d28bbba24b
+-P gimp=aljazmc/gimp-alpine:3.2.4-20261130@sha256:aa7faf5ccd8862bb37cd779cdb5da4df4fd6d1697a2501b45e4f61a7111d444f
 -W .github/workflows/ci.yml
