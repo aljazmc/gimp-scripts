@@ -73,6 +73,20 @@ GIMP brings its Python plug-in support, so nothing else needs to be
 installed, except on Debian and Ubuntu the encoders of `avif` and `heif`:
 `libheif-plugin-aomenc` and `libheif-plugin-x265`.
 
+### With Docker
+
+The image [aljazmc/gimp-debian](https://hub.docker.com/r/aljazmc/gimp-debian)
+holds GIMP 3.0 with every encoder that the formats need. From the root of the
+repository:
+
+```sh
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
+    aljazmc/gimp-debian:3.0.4 ./project.sh cyberpunk-butterfly00 png
+```
+
+[aljazmc/gimp-alpine](https://hub.docker.com/r/aljazmc/gimp-alpine) holds GIMP
+3.2, but Alpine builds it without `eps`, `exr`, `fits`, `ps`, `qoi` and `txt`.
+
 ## Usage
 
 <!-- readme: skip -->
