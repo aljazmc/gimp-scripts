@@ -152,6 +152,11 @@ project.sh ──> gimp-console-3.0 -i --batch-interpreter=python-fu-eval
 - Each `scripts/export<format>.py` names the procedure and its options for
   one format, such as JPEG quality or WebP compression.
 
+[docs/gimp3-python.md](docs/gimp3-python.md) gathers what the scripts rely on
+for scripting GIMP 3 in Python without a window: the batch options, painting
+with layers, selections, paths and GEGL filters, and exporting through the
+PDB.
+
 ## Projects
 
 A project is a folder `scripts/<theme>-<name>/` holding `<name>.py` with a
