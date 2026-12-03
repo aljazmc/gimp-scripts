@@ -1,19 +1,11 @@
-"""Every export script writes a valid file of its format, checked by what is
-inside it: the format's signature and the size the README promises (the full
-image, icons cropped to a square, the small formats scaled down), the layers
-in the layered formats, and the characters of the text formats.
-Run: python3 -m unittest discover tests/py
-
-All the export scripts run in one GIMP session on a temporary copy of
-scripts/, as project.sh runs them, so nothing is written into the
-repository. They take about a minute a project. Needs gimp-console-3.0 on the
-PATH and Pillow; skipped without them.
-"""
+"""Checks of every export format by what is inside the file: the format's
+signature and the size the README promises (the full image, icons cropped
+to a square, the small formats scaled down), the layers in the layered
+formats, and the characters of the text formats: one method a format,
+check_<format>(path, size, layers). And the probe that runs every export
+script in one GIMP session. Needs Pillow."""
 import re
-import shutil
 import struct
-import tempfile
-import unittest
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -306,41 +298,3 @@ class Checks:
 def output(tmp, project, format):
     folder = "xcf" if format == "xcf" else "build"
     return Path(tmp, folder, f"{project}.{format}")
-
-
-@unittest.skipIf(gimp.skip_reason() or not gimp.pillow(),
-                 gimp.skip_reason() or "needs Pillow")
-class ExportTest(unittest.TestCase):
-
-    def test_every_format_has_a_check(self):
-        missing = [f for f in formats() if not hasattr(Checks, "check_" + f)]
-        self.assertEqual(missing, [], "formats without a check in test_exports.py")
-
-    def test_exports_are_valid(self):
-        checks = Checks(self)
-        for project in gimp.projects():
-            with tempfile.TemporaryDirectory() as tmp:
-                scripts = Path(tmp, "scripts")
-                shutil.copytree(gimp.SCRIPTS, scripts, ignore=shutil.ignore_patterns("__pycache__"))
-                probed = Path(tmp, "probe")
-                probed.mkdir()
-                result = gimp.probe(project, PROBE, tmp=probed, scripts=scripts)
-                full = None
-                for format in formats():
-                    with self.subTest(project=project, format=format):
-                        if format in gimp.MISSING:
-                            self.skipTest("GIMP_MISSING: this GIMP was built without it")
-                        self.assertNotIn(format, result["errors"], result["errors"].get(format))
-                        path = output(tmp, project, format)
-                        self.assertTrue(path.is_file(), f"no {path.name}")
-                        self.assertGreater(path.stat().st_size, 0, f"{path.name} is empty")
-                        if full is None:
-                            from PIL import Image
-                            with Image.open(output(tmp, project, "png")) as png:
-                                full = png.size
-                        getattr(checks, "check_" + format)(path, SIZES.get(format, full),
-                                                           result["layers"])
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -13,9 +13,9 @@ failures=0
 unset GIMP
 
 # Make a sandbox and cd into it. Each fake script in scripts/ holds only its
-# own name, so the stand-in GIMP can tell which one it got on stdin. It writes
-# each call, with PROJECT, PYTHONPATH, its arguments and that script, to
-# calls.log, and exits with $GIMP_EXIT (default 0).
+# own name, so the stand-in GIMP (fake/gimp-console-3.0) can tell which one it
+# got on stdin. It writes each call, with PROJECT, PYTHONPATH, its arguments
+# and that script, to calls.log, and exits with $GIMP_EXIT (default 0).
 sandbox() {
 
     SANDBOX=$(mktemp -d)
@@ -33,12 +33,11 @@ sandbox() {
     done < <(formats)
     echo "savexcf" > scripts/savexcf.py
 
-    mkdir bin
-    cat > bin/gimp-console-3.0 <<'EOF'
-#!/bin/bash
-echo "PROJECT=$PROJECT PYTHONPATH=$PYTHONPATH gimp-console-3.0 $* < $(cat).py" >> calls.log
-exit "${GIMP_EXIT:-0}"
-EOF
+    # what project.sh new runs
+    cp "$ROOT/scripts/name_taken.py" "$ROOT/scripts/template.py" scripts/
+
+    # the stand-in for gimp-console-3.0
+    cp -r "$ROOT/tests/sh/fake" bin
     chmod +x bin/*
     PATH="$SANDBOX/bin:$PATH"
     : > calls.log

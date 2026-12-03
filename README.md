@@ -219,13 +219,14 @@ writes outputs into the repository.
 
 The tests of `project.sh` run it in a temporary sandbox, with a few fake
 projects and export scripts and a stand-in for `gimp-console-3.0` (see
-`tests/sh/lib.sh`), so they paint nothing and never touch `build/` or
+`tests/sh/lib.sh` and `tests/sh/fake/`), so they paint nothing and never touch `build/` or
 `xcf/`:
 
 - `tests/sh/test_project.sh` checks that `project.sh` rejects bad arguments
   with its usage and exit code 1.
-- `tests/sh/test_new.sh` checks that `project.sh new` makes a valid project and
-  rejects names that can't be one.
+- `tests/sh/test_new.sh` checks that `project.sh new` makes a valid project
+  from `scripts/template.py` and rejects names that can't be one (see
+  `scripts/name_taken.py`).
 - `tests/sh/test_formats.sh` checks that the formats of `project.sh`, the
   exporters in `scripts/` and this README agree: every format has an
   exporter that writes its own file, every exporter is listed, the Formats
@@ -239,36 +240,46 @@ projects and export scripts and a stand-in for `gimp-console-3.0` (see
   `all`, from any directory; that it skips existing outputs, reports a
   failed export with exit code 1 and stops when GIMP is missing.
 
-The Python tests run on plain Python. `tests/py/test_common.py` needs GIMP's
-Python bindings; the others run their probes inside `gimp-console-3.0`, as
-`project.sh` runs an export script, check the results with Pillow, and are
-skipped without them (see `tests/py/gimp.py`):
+The Python tests run on plain Python, one test a file in `tests/py/tests/`,
+so a failure names the one thing that broke; run one with e.g.
+`python3 -m unittest discover tests/py -p test_layers_are_visible.py`. The
+code they share lives next to them in `tests/py/`. The test of
+`scripts/common.py` needs GIMP's Python bindings; the others run their probes
+inside `gimp-console-3.0`, as `project.sh` runs an export script, check the
+results with Pillow, and are skipped without them (see `tests/py/gimp.py`).
+The tests that check the same measurements share one probe of each project
+per run (`tests/py/probe_*.py`), and a project that fails to paint fails on
+its own:
 
-- `tests/py/test_common.py` checks that `square()` crops the center of an
-  image and scales it, with a stand-in for `Gimp.Image`.
-- `tests/py/test_image.py` inspects the image before it is flattened: RGB at
-  8 bits a channel, and layers with names of their own (not GIMP's
-  defaults), visible, not see-through, on the canvas and not empty.
-- `tests/py/test_render.py` flattens the image at a quarter of its size and
-  checks the pixels: the canvas covered, neither black nor washed out, with
-  contrast; that hiding any layer visibly changes the picture; that a
-  second run paints the same picture, apart from the one level of random
-  dithering GIMP adds to gradients; and that the picture in `gallery/`
-  still matches the project.
-- `tests/py/test_exports.py` runs every export script in one GIMP session on
-  a temporary copy of `scripts/` and checks each file by what is inside it:
-  the format's signature and the size this README promises (the full image,
-  icons cropped to a square, `fli`, `h`, `html` and `txt` scaled down), the
-  layers of `psd`, `ora` and `xcf` by name, and the rows and characters of
-  the `html` and `txt` pictures. Every format needs a check of its own, so a
-  new format can't go untested. It takes about a minute and a half a
-  project.
+- `test_square_crops_the_center_and_scales`: `square()` crops the center of
+  an image and scales it, with a stand-in for `Gimp.Image`.
+- The image before it is flattened (`probe_image.py`):
+  `test_image_is_rgb_at_8_bits`, `test_image_has_a_size`, and layers
+  with names of their own, not GIMP's defaults
+  (`test_layers_have_names_of_their_own`), `test_layers_are_visible` (not
+  see-through), `test_layers_lie_on_the_canvas` and
+  `test_layers_are_not_empty`.
+- The picture, flattened at a quarter of its size (`probe_render.py`):
+  `test_covers_the_canvas`, `test_is_exposed_and_has_contrast`,
+  `test_every_layer_shows` (hiding any layer visibly changes the picture),
+  `test_paints_the_same_picture_every_time` (apart from the one level of
+  random dithering GIMP adds to gradients) and
+  `test_the_gallery_is_up_to_date`.
+- The exports (`export_checks.py`): `test_exports_are_valid` runs every
+  export script in one GIMP session on a temporary copy of `scripts/` and
+  checks each file by what is inside it: the format's signature and the
+  size this README promises (the full image, icons cropped to a square,
+  `fli`, `h`, `html` and `txt` scaled down), the layers of `psd`, `ora` and
+  `xcf` by name, and the rows and characters of the `html` and `txt`
+  pictures. It takes about a minute and a half a project.
+  `test_every_format_has_a_check` makes sure a new format can't go
+  untested.
 
 Lint the code with [ShellCheck](https://www.shellcheck.net/) and
 [Ruff](https://docs.astral.sh/ruff/):
 
 ```sh
-shellcheck project.sh tests/sh/*.sh .github/*.sh
+shellcheck project.sh tests/sh/*.sh tests/sh/fake/* .github/*.sh
 ruff check .
 ```
 

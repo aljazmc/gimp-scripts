@@ -1,0 +1,8 @@
+#!/bin/bash
+#
+# Stand-in for gimp-console-3.0 in the sandbox of tests/sh/lib.sh: writes each
+# call, with the PROJECT and PYTHONPATH it gets and the script it reads on
+# stdin, to calls.log, and exits with $GIMP_EXIT (default 0).
+
+echo "PROJECT=$PROJECT PYTHONPATH=$PYTHONPATH gimp-console-3.0 $* < $(cat).py" >> calls.log
+exit "${GIMP_EXIT:-0}"

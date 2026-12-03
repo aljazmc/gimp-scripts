@@ -7,6 +7,7 @@ png() writes a flattened copy of an image as PNG, and emit() hands the
 results back. Its files go into the temporary folder TMP, so nothing is
 written into the repository. Not a test itself.
 """
+import functools
 import json
 import os
 import shutil
@@ -86,6 +87,38 @@ def probe(project, code, tmp=None, scripts=SCRIPTS, timeout=1800):
     finally:
         if own:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+def each_project(test):
+    """The projects, failing the test when there are none."""
+    found = projects()
+    test.assertTrue(found, "no projects")
+    return found
+
+
+def once(function):
+    """function(*args), once per test run: the tests that check the same
+    measurements share them. One that failed fails again, unmade."""
+    made = {}
+
+    @functools.wraps(function)
+    def cached(*args):
+        if args not in made:
+            try:
+                made[args] = function(*args)
+            except (AssertionError, subprocess.SubprocessError) as error:
+                made[args] = error
+        if isinstance(made[args], Exception):
+            raise made[args]
+        return made[args]
+
+    return cached
+
+
+@once
+def probed(project, code):
+    """probe(project, code), once per test run."""
+    return probe(project, code)
 
 
 def skip_reason():
