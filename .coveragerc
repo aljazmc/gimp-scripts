@@ -1,0 +1,17 @@
+# coverage of the scripts by the Python tests (see .github/coverage.sh), in the
+# Python processes of GIMP too. The tests run the exports in a temporary copy
+# of scripts/, as its working directory: source and relative_files name its
+# files as the ones here.
+[run]
+parallel = True
+source = scripts
+relative_files = True
+# project.sh hands the exporters to GIMP on stdin, so their lines have no file
+# to count against; each is one call of export() in common.py, which counts,
+# and test_exports_are_valid checks every file they write
+omit =
+    scripts/export*.py
+    scripts/savexcf.py
+
+[report]
+skip_empty = True

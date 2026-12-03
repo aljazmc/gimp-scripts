@@ -25,3 +25,7 @@ scripts/wild-west-era*
 scripts/world-war-I-era*
 scripts/world-war-II-era*
 
+
+## coverage of the tests (see .github/coverage.sh)
+.coverage
+.coverage.*

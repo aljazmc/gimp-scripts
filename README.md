@@ -308,6 +308,13 @@ that it is a 3.0 or 3.2 release (see `.github/check_gimp.sh`). Dependabot
 proposes updates of the actions every month; the runner is pinned to
 `ubuntu-26.04`, and the images by hand.
 
+The `test-python` job runs the Python tests under
+[coverage.py](https://coverage.readthedocs.io/), in GIMP's Python too, and
+puts how much of `scripts/` they reach in its summary; run
+`.github/coverage.sh` for the same on localhost. The exporters are left out:
+`project.sh` hands them to GIMP on stdin, so their lines have no file to count
+against, and each is one call of `export()` of `common.py`, which counts.
+
 ### CI on localhost
 
 [act](https://github.com/nektos/act) runs the same jobs on localhost, e.g. as the

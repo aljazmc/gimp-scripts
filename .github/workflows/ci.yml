@@ -74,7 +74,9 @@ jobs:
           fetch-depth: 1
           show-progress: false
       - uses: ./.github/actions/setup-gimp
-      - run: python3 -m unittest discover tests/py
+      - run: .github/install.sh python3-coverage py3-coverage
+      # the tests, with the coverage of scripts/ in the job summary
+      - run: .github/coverage.sh
 
   build:
     # builds every format of every project as a reader would
