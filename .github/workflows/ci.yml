@@ -88,6 +88,10 @@ jobs:
       # the checkout belongs to the runner's user, whom root can write for
       options: --user root
     timeout-minutes: 30
+    # in a container the default shell is sh; the steps need bash
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
