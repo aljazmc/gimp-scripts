@@ -84,9 +84,6 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
     aljazmc/gimp-debian:3.0.4 ./project.sh cyberpunk-butterfly00 png
 ```
 
-[aljazmc/gimp-alpine](https://hub.docker.com/r/aljazmc/gimp-alpine) holds GIMP
-3.2, but Alpine builds it without `eps`, `exr`, `fits`, `ps`, `qoi` and `txt`.
-
 ## Usage
 
 <!-- readme: skip -->
@@ -341,20 +338,15 @@ from the commits since the version before (see `.github/release_notes.sh`).
 
 <!-- readme: skip -->
 ```sh
-gh act                    # in the Alpine images
+gh act                    # every job
 gh act -j test-python     # one job
-.github/act.sh            # in the Alpine images and, if they fail, in the Debian ones
 ```
 
-The jobs that need GIMP run in `aljazmc/gimp-alpine` or
-`aljazmc/gimp-debian`, the others in `aljazmc/actions-alpine` or
-`aljazmc/actions-debian` (see `.actrc`), pinned by tag and digest in `.actrc`
-and `.github/act.sh`: raise them there by hand. act can't fall back to another
-image, so only `.github/act.sh` tries Debian. On GitHub every job runs on
-`ubuntu-26.04`, and the actions are pinned by commit.
-
-Alpine builds GIMP without `eps`, `exr`, `fits`, `ps`, `qoi` and `txt`, so the jobs
-skip these formats there (`GIMP_MISSING`) and check the other 44.
+The jobs that need GIMP run in `aljazmc/gimp-debian`, the others in
+`aljazmc/actions-debian`, pinned by tag and digest in `.actrc`
+(`aljazmc/gimp-debian:3.0.4-20261130` and `aljazmc/actions-debian:13.8-20261130`): raise them there by hand,
+to a tag and digest on Docker Hub. On GitHub every job runs on `ubuntu-26.04`,
+and the actions are pinned by commit.
 
 ## License
 

@@ -5,7 +5,7 @@
 # this is what notices when a raised image brings a GIMP that was never tested:
 #
 #   3.0   Debian 13, aljazmc/gimp-debian, on GitHub
-#   3.2   Ubuntu 26.04, and Alpine 3.24, aljazmc/gimp-alpine
+#   3.2   Ubuntu 26.04 and Alpine 3.24
 #
 # After trying a new version, add it here.
 

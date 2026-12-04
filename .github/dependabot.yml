@@ -2,8 +2,8 @@
 # .github/actions/. They are pinned by commit, with the version in a comment
 # that Dependabot updates too. Ruff is pinned in ci.yml, which Dependabot
 # doesn't read: raise it by hand; the images bring their own. The runner,
-# ubuntu-26.04, and the images, by tag and digest in ci.yml, .actrc and
-# .github/act.sh, are raised by hand too.
+# ubuntu-26.04, and the images, by tag and digest in ci.yml and .actrc, are
+# raised by hand too.
 
 version: 2
 updates:
