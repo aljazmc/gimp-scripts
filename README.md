@@ -225,8 +225,9 @@ work on an image.
 ## Tests
 
 ```sh
-for test in tests/sh/test_*.sh; do bash "$test"; done   # project.sh
-python3 -m unittest discover tests/py                   # the scripts and the images
+for test in $(find tests/sh -name 'test_*.sh'); do bash "$test"; done   # project.sh
+python3 -m unittest discover tests/py   # the scripts and the images
+.github/test_per_fix.sh                 # every fix since 4 December 2026 has a test
 ```
 
 The tests are split by language: `tests/sh/` tests `project.sh` with bash,
@@ -257,6 +258,10 @@ projects and export scripts and a stand-in for `gimp-console-3.0` (see
   failed export with exit code 1 and stops when GIMP is missing.
 - `tests/sh/test_next_version.sh` and `tests/sh/test_release_notes.sh` check
   the version that the commits ask for and the notes of a release.
+- `tests/sh/github/test_per_fix/` checks `.github/test_per_fix.sh`, which CI
+  runs: every `fix:` commit since 4 December 2026 changes a file under
+  `tests/`, the test that failed before the fix. One test a file, in a
+  throwaway git repository (`tests/sh/helpers/history.sh`).
 
 The Python tests run on plain Python, one test a file in `tests/py/tests/`,
 so a failure names the one thing that broke; run one with e.g.
@@ -283,6 +288,12 @@ its own:
   `test_paints_the_same_picture_every_time` (apart from the one level of
   random dithering GIMP adds to gradients) and
   `test_the_gallery_is_up_to_date`.
+- What `project.sh new` builds on (`tests/py/tests/new/`): the names
+  `scripts/name_taken.py` refuses (a keyword, a module of Python or of
+  `scripts/`) and lets pass (a free name, a folder without `__init__.py`),
+  run in the test's own process (`name_taken.py`) so coverage counts them,
+  and `test_the_template_paints_a_sky_and_a_circle`, which paints
+  `scripts/template.py` in GIMP and checks its size, layers and colours.
 - The exports (`export_checks.py`): `test_exports_are_valid` runs every
   export script in one GIMP session on a temporary copy of `scripts/` and
   checks each file by what is inside it: the format's signature and the
@@ -297,7 +308,8 @@ Lint the code with [ShellCheck](https://www.shellcheck.net/) and
 [Ruff](https://docs.astral.sh/ruff/):
 
 ```sh
-shellcheck project.sh tests/sh/*.sh tests/sh/fake/* .github/*.sh
+shellcheck project.sh tests/sh/fake/* .github/*.sh
+find tests/sh -name '*.sh' -print0 | xargs -0 shellcheck -x
 ruff check .
 ```
 
