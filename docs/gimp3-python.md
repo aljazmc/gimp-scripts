@@ -9,7 +9,7 @@ the versions that CI and the images test (see the README).
 ## Run Python in GIMP from a shell
 
 ```sh
-PYTHONPATH=scripts gimp-console-3.0 -i -d -f -s -n -c \
+gimp-console-3.0 -i -d -f -s -n -c \
     --batch-interpreter=python-fu-eval -b - --quit < script.py
 ```
 
@@ -21,7 +21,7 @@ PYTHONPATH=scripts gimp-console-3.0 -i -d -f -s -n -c \
 - `--batch-interpreter=python-fu-eval -b -` runs the Python of standard input
   and `--quit` ends GIMP afterwards. A failed procedure raises nothing, so
   check the result of each one and `sys.exit()` with a message when it fails,
-  as `scripts/common.py` does: `gimp-console` then exits non-zero.
+  as `export()` in every `scripts/export<format>.py` does: `gimp-console` then exits non-zero.
 - Every start costs about four seconds, so do as much as you can in one.
 
 ## Imports
@@ -95,7 +95,7 @@ if result.index(0) != Gimp.PDBStatusType.SUCCESS:
   hyphens. List them with
   `[a.get_name() for a in proc.get_arguments()]`.
 - An array setting, such as the sizes of an icon, needs a `Gimp.Int32Array`;
-  `int32_array()` of `scripts/common.py` makes one from a list.
+  `int32_array()` of the exporters makes one from a list.
 - `lookup_procedure()` returns `None` when GIMP has no such procedure, most
   often because the format's encoder isn't installed (`avif` and `heif` on
   Debian and Ubuntu need `libheif-plugin-aomenc` and `libheif-plugin-x265`).
@@ -108,10 +108,7 @@ if result.index(0) != Gimp.PDBStatusType.SUCCESS:
 
 ## See it in this repository
 
-- `scripts/common.py`: loading a project and `export()`, about eighty lines.
 - `scripts/cyberpunk-butterfly00/butterfly00.py`: layers, gradients,
   selections, paths, a blur and a glow.
-- `scripts/export<format>.py`: the procedure and its settings for each of the
-  fifty formats.
-- `tests/py/gimp.py`: running a probe in GIMP and reading its measurements
-  back into a test on plain Python.
+- `scripts/export<format>.py`: running a project, `export()`, and the
+  procedure and its settings for each of the fifty formats.

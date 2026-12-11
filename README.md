@@ -86,9 +86,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
 
 ## Usage
 
-<!-- readme: skip -->
 ```sh
-./project.sh new <project>             # make a project from a template
 ./project.sh <project> <format>        # build one format
 ./project.sh <project> all             # build every format
 ./project.sh all <format>              # build every project
@@ -129,10 +127,7 @@ prints the usage with every format and the first ten projects.
 project.sh ──> gimp-console-3.0 -i --batch-interpreter=python-fu-eval
                                     │ < scripts/export<format>.py
                                     ▼
-                             scripts/common.py
-                                    │ load_project()
-                                    ▼
-      scripts/<project>/<name>.py: <name>() -> Gimp.Image
+          scripts/<project>/<name>.py: load_project() -> Gimp.Image
                                     │ export()
                                     ▼
              file-<format>-export procedure, run non-interactively
@@ -140,14 +135,15 @@ project.sh ──> gimp-console-3.0 -i --batch-interpreter=python-fu-eval
 
 - `project.sh` checks the arguments and pipes `scripts/export<format>.py`
   (or `scripts/savexcf.py`) into GIMP's Python batch interpreter, with
-  `PROJECT=<project>` and `PYTHONPATH=scripts`. GIMP starts without a user
-  interface, fonts and data (`-i -d -f`), and never hands the batch over to
-  a running GIMP (`-n`).
-- `scripts/common.py` imports the project, calls its function and flattens
-  the image unless the format keeps layers. Its `export()` looks up a file
-  procedure in the PDB, sets its options and runs it.
-- Each `scripts/export<format>.py` names the procedure and its options for
-  one format, such as JPEG quality or WebP compression.
+  `PROJECT=<project>`. GIMP starts without a user interface, fonts and data
+  (`-i -d -f`), and never hands the batch over to a running GIMP (`-n`).
+- Each `scripts/export<format>.py` runs the project's script and calls its
+  `load_project()`, which paints the image, flattens it unless the format
+  keeps layers and returns it with the output path. Then the exporter's own
+  `export()` looks up the file procedure in the PDB, sets its options for
+  the format, such as JPEG quality or WebP compression, and runs it.
+- Every script stands on its own: the exporters share no module, and a
+  project's script holds its whole image.
 
 [docs/gimp3-python.md](docs/gimp3-python.md) gathers what the scripts rely on
 for scripting GIMP 3 in Python without a window: the batch options, painting
@@ -156,22 +152,18 @@ PDB.
 
 ## Projects
 
-A project is a folder `scripts/<theme>-<name>/` holding `<name>.py` with a
-function `<name>()` that returns a `Gimp.Image`, painted with layers,
-paths, gradients, selections and GEGL filters:
+A project is a folder `scripts/<theme>-<name>/` holding one self-contained
+script, `<name>.py`. Its function `<name>()` returns a `Gimp.Image`, painted
+with layers, paths, gradients, selections and GEGL filters, and its
+`load_project()` hands it to the exporters with the output path:
 
 ```
 scripts/cyberpunk-butterfly00/
 └── butterfly00.py   # butterfly00() returns the layered image
 ```
 
-The last part of the folder name is the module and function name, so it
-must be a valid Python name. A project needs nothing outside its folder.
-
-`./project.sh new example-shape00` starts a project: it makes
-`scripts/example-shape00/` with a minimal `shape00.py` that
-builds right away
-(a circle on a gradient, in two layers), to be changed into the real thing.
+The last part of the folder name is the script's name. A project needs
+nothing outside its folder.
 
 `cyberpunk-butterfly00` is a 1920×1080 neon butterfly over a synthwave grid
 and a striped sun. It is the raster version of the drawing in
@@ -210,9 +202,8 @@ in successful runs too, as it starts without its brushes and gradients. Only a
 line that starts with `FAILED:` means that an export failed, and the exit code is
 then 1.
 
-**`ModuleNotFoundError: No module named 'fern'`.** The project's folder doesn't
-hold the module it is named after: `scripts/nature-fern/` needs `fern.py` with a
-function `fern()`.
+**`project not found: .../scripts/nature-fern`.** The project's folder doesn't
+hold the script it is named after: `scripts/nature-fern/` needs `fern.py`.
 
 **The usage is printed instead of building.** The project or the format is
 misspelled. Name a project by its whole folder, `cyberpunk-butterfly00` rather
@@ -222,114 +213,23 @@ than `butterfly00`.
 seconds each, so all 50 take three to four minutes. Name one format while you
 work on an image.
 
-## Tests
-
-```sh
-for test in $(find tests/sh -name 'test_*.sh'); do bash "$test"; done   # project.sh
-python3 -m unittest discover tests/py   # the scripts and the images
-.github/test_per_fix.sh                 # every fix since 4 December 2026 has a test
-```
-
-The tests are split by language: `tests/sh/` tests `project.sh` with bash,
-`tests/py/` tests the Python scripts and the images they paint. None of them
-writes outputs into the repository.
-
-The tests of `project.sh` run it in a temporary sandbox, with a few fake
-projects and export scripts and a stand-in for `gimp-console-3.0` (see
-`tests/sh/lib.sh` and `tests/sh/fake/`), so they paint nothing and never touch `build/` or
-`xcf/`:
-
-- `tests/sh/test_project.sh` checks that `project.sh` rejects bad arguments
-  with its usage and exit code 1.
-- `tests/sh/test_new.sh` checks that `project.sh new` makes a valid project
-  from `scripts/template.py` and rejects names that can't be one (see
-  `scripts/name_taken.py`).
-- `tests/sh/test_formats.sh` checks that the formats of `project.sh`, the
-  exporters in `scripts/` and this README agree: every format has an
-  exporter that writes its own file, every exporter is listed, the Formats
-  table names every format, the count of formats is right, and only `xcf`,
-  `psd` and `ora` keep the layers.
-- `tests/sh/test_outputs.sh` checks the names of the outputs, as described
-  under Usage, through the `clean` commands.
-- `tests/sh/test_run.sh` checks that `project.sh` runs the console GIMP
-  with the batch options, the export script on stdin, the project in
-  `PROJECT` and `scripts/` on the `PYTHONPATH`, for one project and for
-  `all`, from any directory; that it skips existing outputs, reports a
-  failed export with exit code 1 and stops when GIMP is missing.
-- `tests/sh/test_next_version.sh` and `tests/sh/test_release_notes.sh` check
-  the version that the commits ask for and the notes of a release.
-- `tests/sh/github/test_per_fix/` checks `.github/test_per_fix.sh`, which CI
-  runs: every `fix:` commit since 4 December 2026 changes a file under
-  `tests/`, the test that failed before the fix. One test a file, in a
-  throwaway git repository (`tests/sh/helpers/history.sh`).
-
-The Python tests run on plain Python, one test a file in `tests/py/tests/`,
-so a failure names the one thing that broke; run one with e.g.
-`python3 -m unittest discover tests/py -p test_layers_are_visible.py`. The
-code they share lives next to them in `tests/py/`. The test of
-`scripts/common.py` needs GIMP's Python bindings; the others run their probes
-inside `gimp-console-3.0`, as `project.sh` runs an export script, check the
-results with Pillow, and are skipped without them (see `tests/py/gimp.py`).
-The tests that check the same measurements share one probe of each project
-per run (`tests/py/probe_*.py`), and a project that fails to paint fails on
-its own:
-
-- `test_square_crops_the_center_and_scales`: `square()` crops the center of
-  an image and scales it, with a stand-in for `Gimp.Image`.
-- The image before it is flattened (`probe_image.py`):
-  `test_image_is_rgb_at_8_bits`, `test_image_has_a_size`, and layers
-  with names of their own, not GIMP's defaults
-  (`test_layers_have_names_of_their_own`), `test_layers_are_visible` (not
-  see-through), `test_layers_lie_on_the_canvas` and
-  `test_layers_are_not_empty`.
-- The picture, flattened at a quarter of its size (`probe_render.py`):
-  `test_covers_the_canvas`, `test_is_exposed_and_has_contrast`,
-  `test_every_layer_shows` (hiding any layer visibly changes the picture),
-  `test_paints_the_same_picture_every_time` (apart from the one level of
-  random dithering GIMP adds to gradients) and
-  `test_the_gallery_is_up_to_date`.
-- What `project.sh new` builds on (`tests/py/tests/new/`): the names
-  `scripts/name_taken.py` refuses (a keyword, a module of Python or of
-  `scripts/`) and lets pass (a free name, a folder without `__init__.py`),
-  run in the test's own process (`name_taken.py`) so coverage counts them,
-  and `test_the_template_paints_a_sky_and_a_circle`, which paints
-  `scripts/template.py` in GIMP and checks its size, layers and colours.
-- The exports (`export_checks.py`): `test_exports_are_valid` runs every
-  export script in one GIMP session on a temporary copy of `scripts/` and
-  checks each file by what is inside it: the format's signature and the
-  size this README promises (the full image, icons cropped to a square,
-  `fli`, `h`, `html` and `txt` scaled down), the layers of `psd`, `ora` and
-  `xcf` by name, and the rows and characters of the `html` and `txt`
-  pictures. It takes about a minute and a half a project.
-  `test_every_format_has_a_check` makes sure a new format can't go
-  untested.
+## Lint
 
 Lint the code with [ShellCheck](https://www.shellcheck.net/) and
 [Ruff](https://docs.astral.sh/ruff/):
 
 ```sh
-shellcheck project.sh tests/sh/fake/* .github/*.sh
-find tests/sh -name '*.sh' -print0 | xargs -0 shellcheck -x
+shellcheck project.sh .github/*.sh
 ruff check .
 ```
 
-GitHub Actions runs the linters, the tests and a build of every format on every
-push and pull request, and once a week, see
-[.github/workflows/ci.yml](.github/workflows/ci.yml). Its `test-readme` job runs
-the commands of this README with `tests/py/readme_commands.py`: every `sh` block
-must succeed, except one after `<!-- readme: skip -->` and, where there is no
-Docker, the `docker run` ones. The jobs that need GIMP run in a container of
-`aljazmc/gimp-debian`, pinned by tag and digest, with GIMP 3.0.4, and check
-that it is a 3.0 or 3.2 release (see `.github/check_gimp.sh`). Dependabot
-proposes updates of the actions every month; the runner is pinned to
-`ubuntu-26.04`, and the images by hand.
-
-The `test-python` job runs the Python tests under
-[coverage.py](https://coverage.readthedocs.io/), in GIMP's Python too, and
-puts how much of `scripts/` they reach in its summary; run
-`.github/coverage.sh` for the same on localhost. The exporters are left out:
-`project.sh` hands them to GIMP on stdin, so their lines have no file to count
-against, and each is one call of `export()` of `common.py`, which counts.
+GitHub Actions runs the linters and a build of every format on every push and
+pull request, and once a week, see
+[.github/workflows/ci.yml](.github/workflows/ci.yml). The jobs that need GIMP
+run in a container of `aljazmc/gimp-debian`, pinned by tag and digest, with
+GIMP 3.0.4, and check that it is a 3.0 or 3.2 release (see
+`.github/check_gimp.sh`). Dependabot proposes updates of the actions every
+month; the runner is pinned to `ubuntu-26.04`, and the images by hand.
 
 ### Releases
 
@@ -348,10 +248,9 @@ from the commits since the version before (see `.github/release_notes.sh`).
 [act](https://github.com/nektos/act) runs the same jobs on localhost, e.g. as the
 `gh act` extension of the GitHub CLI:
 
-<!-- readme: skip -->
 ```sh
 gh act                    # every job
-gh act -j test-python     # one job
+gh act -j build           # one job
 ```
 
 The jobs that need GIMP run in `aljazmc/gimp-debian`, the others in

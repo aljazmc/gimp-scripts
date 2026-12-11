@@ -1,3 +1,5 @@
+import os
+
 import gi
 
 gi.require_version("Gimp", "3.0")
@@ -212,3 +214,25 @@ def butterfly00():
     add_wings(image)
     add_body(image)
     return image
+
+
+# --- output ----------------------------------------------------------------
+
+def load_project(target, flatten=True):
+    """Build the image and return it with the output path (without
+    extension) of this project inside the root-level target directory, named
+    after the project folder; the exporters and savexcf.py call it.
+
+    Unless flatten is False (formats keeping layers), the image is flattened
+    so exporters don't turn layers into pages, frames or icons.
+    """
+    image = butterfly00()
+    if flatten:
+        image.flatten()
+
+    project_dir = os.path.dirname(os.path.abspath(__file__))
+    root_dir = os.path.dirname(os.path.dirname(project_dir))
+    target_dir = os.path.join(root_dir, target)
+    os.makedirs(target_dir, exist_ok=True)
+
+    return image, os.path.join(target_dir, os.path.basename(project_dir))
