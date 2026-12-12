@@ -1,6 +1,5 @@
 # gimp-scripts
 
-[![CI](https://github.com/aljazmc/gimp-scripts/actions/workflows/ci.yml/badge.svg)](https://github.com/aljazmc/gimp-scripts/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![GIMP 3](https://img.shields.io/badge/GIMP-3-5c5543?logo=gimp&logoColor=white)](https://www.gimp.org/)
 [![Python 3](https://img.shields.io/badge/Python-3-3776ab?logo=python&logoColor=white)](https://developer.gimp.org/api/3.0/libgimp/)
@@ -219,45 +218,9 @@ Lint the code with [ShellCheck](https://www.shellcheck.net/) and
 [Ruff](https://docs.astral.sh/ruff/):
 
 ```sh
-shellcheck project.sh .github/*.sh
+shellcheck project.sh
 ruff check .
 ```
-
-GitHub Actions runs the linters and a build of every format on every push and
-pull request, and once a week, see
-[.github/workflows/ci.yml](.github/workflows/ci.yml). The jobs that need GIMP
-run in a container of `aljazmc/gimp-debian`, pinned by tag and digest, with
-GIMP 3.0.4, and check that it is a 3.0 or 3.2 release (see
-`.github/check_gimp.sh`). Dependabot proposes updates of the actions every
-month; the runner is pinned to `ubuntu-26.04`, and the images by hand.
-
-### Releases
-
-The commits follow [Conventional Commits](https://www.conventionalcommits.org/).
-After CI passes on `main`,
-[.github/workflows/tag.yml](.github/workflows/tag.yml) tags the version they
-ask for (`feat` raises the minor version, `fix` and the others the patch, a
-breaking change the major; see `.github/next_version.sh`), and
-[.github/workflows/release.yml](.github/workflows/release.yml) builds every
-format of every image from the tag in the same container and publishes the
-PNG and the XCF, and a zip with all of them, as a release, with notes written
-from the commits since the version before (see `.github/release_notes.sh`).
-
-### CI on localhost
-
-[act](https://github.com/nektos/act) runs the same jobs on localhost, e.g. as the
-`gh act` extension of the GitHub CLI:
-
-```sh
-gh act                    # every job
-gh act -j build           # one job
-```
-
-The jobs that need GIMP run in `aljazmc/gimp-debian`, the others in
-`aljazmc/actions-debian`, pinned by tag and digest in `.actrc`
-(`aljazmc/gimp-debian:3.0.4-20261130` and `aljazmc/actions-debian:13.8-20261130`): raise them there by hand,
-to a tag and digest on Docker Hub. On GitHub every job runs on `ubuntu-26.04`,
-and the actions are pinned by commit.
 
 ## License
 

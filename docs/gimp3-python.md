@@ -4,7 +4,7 @@ What these scripts rely on, in one place: how to run Python in GIMP 3 from
 the command line, paint an image and export it. GIMP 3 has a new Python API,
 built on GObject Introspection, so examples written for GIMP 2 and its
 `gimpfu` module don't apply. Everything here works with GIMP 3.0.4 and 3.2,
-the versions that CI and the images test (see the README).
+the versions that the images test (see the README).
 
 ## Run Python in GIMP from a shell
 

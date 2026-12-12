@@ -1,4 +1,0 @@
--P ubuntu-26.04=aljazmc/actions-debian:13.8-20261130@sha256:36baeabb09810cd38130966c32c70a68b5c9de875d93a24db38bbf57cd44f650
--P gimp=aljazmc/gimp-debian:3.0.4-20261130@sha256:50b15a5f5db63284da42728dd223eabc342ee075981ae03754a2544ef2621b25
-
--W .github/workflows/ci.yml
