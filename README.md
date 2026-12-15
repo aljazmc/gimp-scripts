@@ -1,9 +1,19 @@
 # gimp-scripts
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![GIMP 3](https://img.shields.io/badge/GIMP-3-5c5543?logo=gimp&logoColor=white)](https://www.gimp.org/)
-[![Outputs](https://img.shields.io/badge/outputs-50-0a7bbb)](#formats)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md#commits)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![GIMP: 3 (tested 3.0.4 · 3.2.2)](https://img.shields.io/badge/GIMP-3%20%28tested%203.0.4%20%C2%B7%203.2.2%29-5c5543?logo=gimp&logoColor=white)](#requirements)
+[![GIMP 2: not supported](https://img.shields.io/badge/GIMP%202-not%20supported-b60205?logo=gimp&logoColor=white)](#requirements)
+[![Python: GIMP 3 API via GObject (gi)](https://img.shields.io/badge/Python-GIMP%203%20API%20via%20GObject%20%28gi%29-3776ab?logo=python&logoColor=white)](docs/gimp3-python.md)
+[![API notes: docs/gimp3-python.md](https://img.shields.io/badge/API%20notes-docs%2Fgimp3--python.md-555555)](docs/gimp3-python.md)
+[![headless: gimp-console, batch](https://img.shields.io/badge/headless-gimp--console%2C%20batch-555555)](#how-it-works)
+[![formats: PNG · PSD · XCF · ICO · AVIF · JXL · TXT](https://img.shields.io/badge/formats-PNG%20%C2%B7%20PSD%20%C2%B7%20XCF%20%C2%B7%20ICO%20%C2%B7%20AVIF%20%C2%B7%20JXL%20%C2%B7%20TXT-0a7bbb)](#formats)
+[![AVIF/HEIF: need libheif encoder plugins](https://img.shields.io/badge/AVIF%2FHEIF-need%20libheif%20encoder%20plugins-d97706)](#requirements)
+[![Docker: aljazmc/gimp-debian:3.0.4](https://img.shields.io/badge/Docker-aljazmc%2Fgimp--debian%3A3.0.4-2496ed?logo=docker&logoColor=white)](https://hub.docker.com/r/aljazmc/gimp-debian)
+[![run: ./project.sh <project> <format>](https://img.shields.io/badge/run-.%2Fproject.sh%20%3Cproject%3E%20%3Cformat%3E-333333?logo=gnubash&logoColor=white)](#usage)
+[![platform: GNU/Linux](https://img.shields.io/badge/platform-GNU%2FLinux-fcc624?logo=linux&logoColor=white)](#requirements)
+[![lint: Ruff · ShellCheck](https://img.shields.io/badge/lint-Ruff%20%C2%B7%20ShellCheck-4b5563)](CONTRIBUTING.md)
+[![Conventional Commits: 1.0.0](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md#commits)
+[![Last commit](https://img.shields.io/github/last-commit/aljazmc/gimp-scripts?logo=github&logoColor=white)](https://github.com/aljazmc/gimp-scripts/commits/main)
 
 **Raster images, painted as code.** Python paints with layers, paths,
 gradients and filters in GIMP 3, without opening a window, and one command
