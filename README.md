@@ -16,13 +16,13 @@
 [![Last commit](https://img.shields.io/github/last-commit/aljazmc/gimp-scripts?logo=github&logoColor=white)](https://github.com/aljazmc/gimp-scripts/commits/main)
 
 **Raster images, painted as code.** Python paints with layers, paths,
-gradients and filters in GIMP 3, without opening a window, and one command
-exports the picture to any of 50 formats, from PNG and Photoshop to icons,
-brushes and ASCII art.
+gradients and filters in GIMP 3, without opening a window, and a single command
+exports the image to any of 50 formats, from PNG and Photoshop to icons, brushes
+and ASCII art.
 
 ![A neon butterfly over a synthwave grid and a striped sun](gallery/cyberpunk-butterfly00.png)
 
-The same image in two of the less usual formats:
+The same image in two less common formats:
 
 | ASCII art, `txt` | Icon, `ico` |
 | --- | --- |
@@ -36,22 +36,22 @@ cd gimp-scripts
 ./project.sh cyberpunk-butterfly00 png
 ```
 
-The image is now in `build/cyberpunk-butterfly00.png`.
+The image is written to `build/cyberpunk-butterfly00.png`.
 
 ## Requirements
 
-You need **GIMP 3**, and nothing else: it brings its own Python support. GIMP 2
-has a different API and doesn't work. The scripts are tested with GIMP 3.0.4
+The only requirement is **GIMP 3**, which includes its own Python support. GIMP 2
+has a different API and is not supported. The scripts are tested with GIMP 3.0.4
 (Debian 13) and 3.2.2 (Ubuntu 26.04).
 
-- `project.sh` looks for `gimp-console-3.0`. Name another one in `GIMP`, such as
-  `GIMP=gimp-console-3.2 ./project.sh …`.
+- `project.sh` uses `gimp-console-3.0` by default. To use another binary, set
+  `GIMP`, for example `GIMP=gimp-console-3.2 ./project.sh …`.
 - On Debian and Ubuntu, `avif` also needs `libheif-plugin-aomenc`, and `heif`
   needs `libheif-plugin-x265`.
 
-**Or only Docker.** The image
-[aljazmc/gimp-debian](https://hub.docker.com/r/aljazmc/gimp-debian) has GIMP 3.0
-and every encoder:
+**Alternatively, Docker alone.** The image
+[aljazmc/gimp-debian](https://hub.docker.com/r/aljazmc/gimp-debian) contains
+GIMP 3.0 and every encoder:
 
 ```sh
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
@@ -60,33 +60,33 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
 
 ## Usage
 
-| Command | What it does |
+| Command | Description |
 | --- | --- |
-| `./project.sh <project> <format>` | builds one format |
-| `./project.sh <project> all` | builds every format, in three to four minutes |
-| `./project.sh all <format>` | builds every project |
-| `./project.sh <project> [<format>] clean` | removes the outputs of a project, or one of them |
-| `./project.sh clean [-n]` | removes `build/`, `xcf/`, the caches and Python's bytecode; `-n` lists them only |
+| `./project.sh <project> <format>` | Builds one format of a project. |
+| `./project.sh <project> all` | Builds every format of a project, in three to four minutes. |
+| `./project.sh all <format>` | Builds one format of every project. |
+| `./project.sh <project> [<format>] clean` | Removes all outputs of a project, or only the given format. |
+| `./project.sh clean [-n]` | Removes `build/`, `xcf/`, the caches and Python's bytecode; `-n` only lists them. |
 
-`clean` without a project removes only what git ignores and does not track, so
-never a committed file or a secret, works from whichever directory it is run,
-and prints nothing unless something fails. Your scripts in `scripts/` that git
-ignores stay.
+Without a project, `clean` removes only files that git ignores and does not
+track, so it never touches a committed file or a secret. It works from any
+directory and prints nothing unless something fails. Your own scripts in
+`scripts/` that git ignores are kept.
 
 > [!IMPORTANT]
-> Existing outputs are skipped. After you change a script, clean its output
-> before you build it again.
+> Existing outputs are skipped. After changing a script, clean its output before
+> building it again.
 
 ### Formats
 
-| Kind | Formats | What you get |
+| Kind | Formats | Output |
 | --- | --- | --- |
 | Images | `png` `jpg` `webp` `avif` `heif` `jxl` `qoi` `gif` `bmp` `tif` `tga` `pcx` `ras` `sgi` `xwd` `pix` `ff` `dds` `exr` `hdr` `pfm` `fits` `dcm` `cel` `data` | the whole image, flattened |
 | Bitmaps | `pbm` `pgm` `ppm` `pnm` `pam` `xbm` `xpm` | the whole image, flattened |
 | Print | `pdf` `ps` `eps` | one page |
-| Layered | `xcf` `psd` `ora` | every layer, to keep editing; `xcf` goes to `xcf/` |
-| Icons, cursors, brushes, patterns | `ico` `icns` `cur` `ani` `xmc` `gbr` `gih` `pat` | a centred square of 256×256, `icns` of 1024×1024 |
-| Scaled down | `fli` `h` `html` `txt` | an animation, a C header, coloured characters and ASCII art |
+| Layered | `xcf` `psd` `ora` | every layer, for further editing; `xcf` is saved in `xcf/` |
+| Icons, cursors, brushes, patterns | `ico` `icns` `cur` `ani` `xmc` `gbr` `gih` `pat` | a centred 256×256 square; `icns` is 1024×1024 |
+| Scaled down | `fli` `h` `html` `txt` | an animation, a C header, coloured HTML characters and ASCII art |
 
 ## How it works
 
@@ -95,38 +95,38 @@ project.sh ──> scripts/export<format>.py ──> scripts/<project>/<name>.py
                exports through GIMP's PDB    load_project() paints the image
 ```
 
-`project.sh` pipes the exporter of the format into GIMP's Python interpreter,
-without a window and never into a GIMP you have open. The exporter runs the
-project's script, which returns the layered image, and saves it with the options
-of that format. Every script stands on its own and imports nothing from another
-one.
+`project.sh` pipes the exporter for the requested format into GIMP's Python
+interpreter, without a window and never into a running GIMP session. The
+exporter runs the project's script, which returns the layered image, and saves
+it with the options of that format. Every script is self-contained and imports
+nothing from another script.
 
 - To script GIMP yourself, read
   [Scripting GIMP 3 in Python, without a window](docs/gimp3-python.md).
-- To paint an image of your own, see
+- To create an image of your own, see
   [Adding a project](CONTRIBUTING.md#adding-a-project).
 
-The same butterfly, with the same coordinates, is also a vector drawing in
+The same butterfly, with identical coordinates, also exists as a vector drawing in
 [inkscape-scripts](https://github.com/aljazmc/inkscape-scripts) and an animated
 3D scene in [blender-scripts](https://github.com/aljazmc/blender-scripts).
 
 ## Troubleshooting
 
-GIMP prints warnings such as `g_object_unref: assertion … failed` in successful
-runs too. **Only a line that starts with `FAILED:` is a failure**, and the exit
-code is then 1.
+GIMP prints warnings such as `g_object_unref: assertion … failed` even in
+successful runs. **Only a line starting with `FAILED:` indicates a failure**, in
+which case the exit code is 1.
 
-| What you see | What to do |
+| Symptom | Solution |
 | --- | --- |
-| `gimp-console-3.0 is required but was not found` | Install GIMP 3, or name its console in `GIMP`. |
-| `Skipping build/… (already exists)` | Clean the output first: `./project.sh <project> <format> clean`. |
-| `'NoneType' object has no attribute 'create_config'` | GIMP lacks the encoder of `avif` or `heif`, see [Requirements](#requirements). |
-| `project not found: …/scripts/nature-fern` | The script must be named after the last part of its folder: `fern.py`. |
-| The usage, instead of a build | The project or the format is misspelled. Give the whole name, `cyberpunk-butterfly00`. |
+| `gimp-console-3.0 is required but was not found` | Install GIMP 3, or set `GIMP` to its console binary. |
+| `Skipping build/… (already exists)` | Clean the output first with `./project.sh <project> <format> clean`. |
+| `'NoneType' object has no attribute 'create_config'` | GIMP lacks the `avif` or `heif` encoder; see [Requirements](#requirements). |
+| `project not found: …/scripts/nature-fern` | The script must be named after the last part of its folder, here `fern.py`. |
+| The usage message instead of a build | The project or the format is misspelled. Give the full name, such as `cyberpunk-butterfly00`. |
 
 ## License
 
-The scripts and the files in `gallery/` are under the [MIT License](LICENSE).
+The scripts and the files in `gallery/` are released under the [MIT License](LICENSE).
 [GIMP](https://www.gimp.org/about/COPYING) (GNU GPL, its `libgimp` under the
 LGPL) and [GEGL](https://gegl.org/) (GNU LGPL) are not part of this repository.
-What you make with GIMP is yours.
+Images you create with GIMP belong to you.
