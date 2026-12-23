@@ -66,6 +66,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
 | `./project.sh <project> all` | Builds every format of a project, in three to four minutes. |
 | `./project.sh all <format>` | Builds one format of every project. |
 | `./project.sh <project> [<format>] clean` | Removes all outputs of a project, or only the given format. |
+| `./project.sh <project> test` | Tests a project: the universal tests and its own tests. `all` tests every project. |
 | `./project.sh clean [-n]` | Removes `build/`, `xcf/`, the caches and Python's bytecode; `-n` only lists them. |
 
 Without a project, `clean` removes only files that git ignores and does not
@@ -87,6 +88,19 @@ directory and prints nothing unless something fails. Your own scripts in
 | Layered | `xcf` `psd` `ora` | every layer, for further editing; `xcf` is saved in `xcf/` |
 | Icons, cursors, brushes, patterns | `ico` `icns` `cur` `ani` `xmc` `gbr` `gih` `pat` | a centred 256×256 square; `icns` is 1024×1024 |
 | Scaled down | `fli` `h` `html` `txt` | an animation, a C header, coloured HTML characters and ASCII art |
+
+## Tests
+
+`scripts/test.py` builds a project, its layers kept, in GIMP without a window,
+and runs two levels of tests on it: the universal tests of `tests/`, which
+every project passes, and the project's own tests of
+`scripts/<project>/tests/`. A test is a function `test_<what>(image,
+project_dir)` in a file `test_<what>.py`. `tests/` is not a project.
+
+```sh
+./project.sh cyberpunk-butterfly00 test
+./project.sh all test
+```
 
 ## How it works
 
